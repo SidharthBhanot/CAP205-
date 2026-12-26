@@ -18,9 +18,19 @@ class InputModel(BaseModel):
         if not value:
             return None
         value = value.strip()
-        parsed = urlsplit(value)
-        if parsed.scheme not in ("http", "https") or not parsed.netloc or parsed.username:
-            raise ValueError("Use an absolute http:// or https:// URL without credentials.")
+        if not value:
+            return None
+        try:
+            if any(ch.isspace() or ord(ch) < 32 or ord(ch) == 127 or ch == "\\" for ch in value):
+                raise ValueError
+            parsed = urlsplit(value)
+            # Validate the port as well as host; urlsplit alone accepts invalid ports.
+            _ = parsed.port
+            if (parsed.scheme not in ("http", "https") or not parsed.hostname
+                    or parsed.username is not None or parsed.password is not None):
+                raise ValueError
+        except ValueError as exc:
+            raise ValueError("Use an absolute http:// or https:// URL without credentials and with a valid host/port.") from exc
         return value
 
 

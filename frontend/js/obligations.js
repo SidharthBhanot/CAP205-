@@ -17,7 +17,7 @@ async function init() {
     $('#missing-only').onchange = () => {offset=0; load();};
     await load();
     const query = new URLSearchParams(location.search);
-    if (query.has('id')) await view(Number(query.get('id')));
+    if (query.has('id')) await view(Number(query.get('id'))).catch(error => toast(error.message,true));
     else if (query.has('new')) editor();
   } catch (error) { errorState(error); }
 }

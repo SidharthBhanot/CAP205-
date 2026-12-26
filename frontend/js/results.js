@@ -13,8 +13,8 @@ async function init() {
     await load();
   }catch(error){errorState(error);}
 }
-function recordMini(record) {
-  return `<div class="record-mini"><div class="mini-source">${e(record.source.name)} · RECORD #${record.id}</div><h3><a href="obligations.html?id=${record.id}">${e(record.title || 'Untitled record')}</a></h3><p>${e(record.course ? record.course.code+' · '+record.course.name:'Course not recorded')}</p><p>${e(record.obligation_type || 'Type not recorded')} · <strong>${date(record.deadline)}</strong></p></div>`;
+function recordMini(record, live) {
+  return `<div class="record-mini"><div class="mini-source">${e(record.source.name)} · RECORD #${record.id}</div><h3>${live ? `<a href="obligations.html?id=${record.id}">${e(record.title || 'Untitled record')}</a>` : e(record.title || 'Untitled record')}</h3>${live ? '' : '<span class="badge neutral">Original record deleted</span>'}<p>${e(record.course ? record.course.code+' · '+record.course.name:'Course not recorded')}</p><p>${e(record.obligation_type || 'Type not recorded')} · <strong>${date(record.deadline)}</strong></p></div>`;
 }
 async function load() {
   const request=++sequence;
@@ -24,7 +24,7 @@ async function load() {
     $('#freshness').innerHTML=staleNotice(d.is_stale,d.summary.compared_at);
     $('#result-count').textContent=`${d.total} comparison${d.total===1?'':'s'} found`;
     $('#run-summary').textContent=d.summary.compared_at ? `${d.summary.candidate_pairs} pairs checked · ${d.summary.skipped_pairs} skipped`:'No reconciliation run yet';
-    $('#results').innerHTML=d.items.length ? d.items.map(result=>`<article class="result-card"><div class="result-header">${badge(result.classification)}${badge(result.verification_status)}<span class="score">Title similarity ${Math.round(result.title_similarity*100)}% · ${time(result.compared_at)}</span></div><div class="record-pair">${result.source_records.map(recordMini).join('')}</div><div class="result-reason"><p><strong>Why:</strong> ${e(result.reason)}</p>${result.conflicts.length ? `<div class="actions">${result.conflicts.map(i=>`<a class="btn secondary small" href="conflicts.html?id=${i.id}">#${i.id} · ${label(i.conflict_type)}</a>`).join('')}</div>`:'<p class="muted">No issue created for this comparison.</p>'}</div></article>`).join(''):empty('No comparisons to show',d.summary.compared_at?'Try different filters. Distinct records may have been skipped by candidate selection.':'Add records and run reconciliation to compare them.');
+    $('#results').innerHTML=d.items.length ? d.items.map(result=>`<article class="result-card"><div class="result-header">${badge(result.classification)}${badge(result.verification_status)}<span class="score">Title similarity ${Math.round(result.title_similarity*100)}% · ${time(result.compared_at)}</span></div><div class="record-pair">${result.source_records.map(record => recordMini(record, result.live_obligation_ids.includes(record.id))).join('')}</div><div class="result-reason"><p><strong>Why:</strong> ${e(result.reason)}</p>${result.conflicts.length ? `<div class="actions">${result.conflicts.map(i=>`<a class="btn secondary small" href="conflicts.html?id=${i.id}">#${i.id} · ${label(i.conflict_type)}</a>`).join('')}</div>`:'<p class="muted">No issue created for this comparison.</p>'}</div></article>`).join(''):empty('No comparisons to show',d.summary.compared_at?'Try different filters. Distinct records may have been skipped by candidate selection.':'Add records and run reconciliation to compare them.');
     pagination(d.total,offset,limit,next=>{offset=next;load();});
   }catch(error){if(request===sequence)errorState(error,'#results');}
 }

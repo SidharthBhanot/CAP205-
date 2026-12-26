@@ -29,7 +29,8 @@ def conflict_json(issue):
     return {"id": issue.id, "conflict_type": issue.conflict_type, "explanation": issue.explanation,
             "related_obligation_ids": issue.record_ids, "source_records": issue.source_records,
             "detected_at": timestamp(issue.detected_at), "last_detected_at": timestamp(issue.last_detected_at),
-            "status": issue.status, "resolution_notes": issue.resolution_notes,
+            "status": issue.status, "verification_status": "Needs Verification" if issue.evidence_changed else issue.status,
+            "resolution_notes": issue.resolution_notes,
             "reviewed_at": timestamp(issue.reviewed_at), "is_current": issue.is_current,
             "evidence_changed": issue.evidence_changed,
             "live_obligation_ids": [record.id for record in issue.obligations]}

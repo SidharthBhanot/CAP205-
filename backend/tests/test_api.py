@@ -88,9 +88,17 @@ def test_changed_reviewed_evidence_is_flagged_without_erasing_decision(seeded):
     seeded.post('/reconcile')
     updated=java_issue(seeded)
     assert updated['id']==issue['id'] and updated['status']=='Resolved' and updated['evidence_changed']
+    assert updated['verification_status']=='Needs Verification'
+    assert updated['resolution_notes']=='Previous evidence checked.'
+    open_issues = seeded.get('/conflicts?status=Needs%20Verification&conflict_type=DEADLINE_CONFLICT&current_only=true').json()
+    assert open_issues['total']==1 and open_issues['items'][0]['id']==issue['id']
+    assert seeded.get('/conflicts?status=Resolved&conflict_type=DEADLINE_CONFLICT&current_only=true').json()['total']==0
     results=seeded.get('/reconciliation/results?classification=CONFLICT').json()['items']
     assert results[0]['verification_status']=='Needs Verification'
     assert seeded.get('/dashboard').json()['unresolved_conflicts']==1
+    reviewed = seeded.put(f"/conflicts/{issue['id']}/status", json={'status':'Resolved','resolution_notes':'New evidence reviewed.'}).json()
+    assert reviewed['verification_status']=='Resolved' and not reviewed['evidence_changed']
+    assert seeded.get('/conflicts?status=Resolved&conflict_type=DEADLINE_CONFLICT&current_only=true').json()['total']==1
 
 
 def test_fixed_issue_is_historical_never_automatically_resolved(seeded):
@@ -105,6 +113,11 @@ def test_fixed_issue_is_historical_never_automatically_resolved(seeded):
 def test_deleted_records_keep_traceable_evidence(seeded,app):
     seeded.post('/reconcile'); issue=java_issue(seeded)
     assert seeded.delete('/obligations/1').status_code==204
+    # Stale latest-run comparison remains traceable, but its live ID list
+    # lets the frontend avoid links to deleted obligations.
+    stale = seeded.get('/reconciliation/results?classification=CONFLICT').json()
+    assert stale['is_stale'] and stale['items'][0]['live_obligation_ids']==[2]
+    assert {r['id'] for r in stale['items'][0]['source_records']}=={1,2}
     seeded.post('/reconcile')
     saved=seeded.get(f"/conflicts/{issue['id']}").json()
     assert len(saved['source_records'])==2 and saved['live_obligation_ids']==[2]
@@ -131,6 +144,12 @@ def test_filter_search_sort_and_pagination(seeded):
     ('/sources',{'name':'','source_type':'LMS'}),
     ('/sources',{'name':'x','source_type':'Unknown'}),
     ('/sources',{'name':'x','source_type':'LMS','reference_url':'javascript:alert(1)'}),
+    ('/sources',{'name':'x','source_type':'LMS','reference_url':'https://:secret@example.com'}),
+    ('/sources',{'name':'x','source_type':'LMS','reference_url':'https://@example.com'}),
+    ('/sources',{'name':'x','source_type':'LMS','reference_url':'https://example.com:bad'}),
+    ('/sources',{'name':'x','source_type':'LMS','reference_url':'https://:8080'}),
+    ('/sources',{'name':'x','source_type':'LMS','reference_url':'https://example.com/a b'}),
+    ('/sources',{'name':'x','source_type':'LMS','reference_url':'https://example.com\\path'}),
     ('/sources',{'name':'x','source_type':'LMS','last_checked_at':'2999-01-01T00:00:00Z'}),
     ('/obligations',{'source_id':999,'title':'Invalid reference'}),
     ('/obligations',{'source_id':1,'course_id':999}),

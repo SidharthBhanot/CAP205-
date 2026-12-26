@@ -13,8 +13,8 @@ If using the downloadable archive, extract it and open a terminal **inside `stud
 To get the project from GitHub instead:
 
 ```bash
-git clone https://github.com/SidharthBhanot/cap205practice.git
-cd cap205practice
+git clone https://github.com/SidharthBhanot/CAP205-.git
+cd CAP205-
 ```
 
 Run the following commands from that project folder.
@@ -138,7 +138,7 @@ The browser sends JSON to FastAPI. API schemas validate input and enforce enumer
 | `reconciliation_results` | Unique pair; nullable live-record FKs, classification, similarity, reason, source snapshots, related issue IDs and run timestamp |
 | `app_state` | Data revision, reconciled revision, last run/configuration, sample-data marker and latest summary |
 
-Deleting a live obligation removes its association links and nulls result FKs, while issue snapshots retain the original IDs and source details. Deleting a source still used by obligations returns HTTP 409. Course deletion is deliberately not exposed. Results represent the latest run; issues survive across runs.
+Deleting a live obligation removes its association links and nulls result FKs, while issue snapshots retain the original IDs and source details. Comparison results expose the surviving live record IDs so historical cards remain readable without linking to deleted records. Deleting a source still used by obligations returns HTTP 409. Course deletion is deliberately not exposed. Results represent the latest run; issues survive across runs.
 
 ## Explainable reconciliation rules
 
@@ -181,7 +181,7 @@ Descriptions and student progress statuses are preserved but are not interpreted
 
 Statuses: **Needs Verification**, **Under Review**, **Resolved**, **Dismissed**. Only an explicit API/UI review changes a status. There is no automatic winner, merge, deadline correction or resolution.
 
-Fingerprints are `ISSUE_TYPE:sorted_record_ids`. Repeated runs update the same issue. `BEGIN IMMEDIATE` serializes competing SQLite writes before reconciliation reads the records; run persistence is all-or-nothing. Notes, review status and initial detection time survive unchanged evidence. If material evidence changes after a review, `evidence_changed` requests verification again while preserving the prior status and notes. The result's effective verification becomes Needs Verification. If a condition disappears, the issue becomes historical; it is **not** silently resolved. Use “Include historical issues” to view it.
+Fingerprints are `ISSUE_TYPE:sorted_record_ids`. Repeated runs update the same issue. `BEGIN IMMEDIATE` serializes competing SQLite writes before reconciliation reads the records; run persistence is all-or-nothing. Notes, review status and initial detection time survive unchanged evidence. If material evidence changes after a review, `evidence_changed` requests verification again while preserving the prior status and notes. The result and verification queue both show the effective status Needs Verification; the status filter uses that effective value. The detail view records the previous decision separately. If a condition disappears, the issue becomes historical; it is **not** silently resolved. Use “Include historical issues” to view it.
 
 Evidence snapshots are refreshed when that issue is detected again. This is not a full event-sourced audit log: older versions of an issue's evidence and earlier edits to notes are not retained.
 

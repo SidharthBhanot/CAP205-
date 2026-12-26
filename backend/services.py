@@ -103,4 +103,5 @@ def result_json(result, issues):
     return {"id": result.id, "classification": result.classification,
             "title_similarity": result.title_similarity, "reason": result.reason,
             "source_records": result.source_records, "conflicts": related,
+            "live_obligation_ids": [i for i in (result.obligation_a_id, result.obligation_b_id) if i is not None],
             "verification_status": verification, "compared_at": timestamp(result.compared_at)}
