@@ -1,5 +1,20 @@
 # Verification record
 
+## 27 December 2026 · final presentation readiness check
+
+Fresh checkout of the CAP205- repository, Python 3.12.16; direct dependencies installed from backend/requirements.txt. Original baseline: 67 backend and two frontend API tests passed.
+
+After correcting the effective verification filter, preserving the prior decision visibly when evidence changes, preventing links to deleted source records in stale comparisons, improving broken obligation deep links, correcting the repository setup URL and rejecting malformed or credential-bearing reference URLs:
+
+- **73 backend tests passed** with the same third-party Starlette/AnyIO deprecation warning; two frontend API regression tests passed. All eight JavaScript modules passed Node syntax checks.
+- Fresh Uvicorn smoke test using a temporary synthetic SQLite file: root redirected correctly; five HTML pages, all eight JS modules, shared CSS and OpenAPI served successfully.
+- First run: 12 obligations, four sources, three courses; 6 of 66 pairs compared, classifications 1 Match, 2 Potential Match, 1 Conflict, 2 Unrelated; 9 issues. Java Assignment 2 retained LMS 20 October and Faculty Notice 22 October. Second run created zero new issues and retained the previous review and notes.
+- Confirmed a changed deadline re-entered Needs Verification while keeping the previous review decision, and a deleted record retained its evidence snapshot but was no longer reported as live. Also checked source/obligation CRUD and source-deletion protection over HTTP.
+
+No existing user data was used or modified. Full visual browser testing was not possible in the audit environment: the local Chromium binary was unavailable, a replacement browser download was blocked, and the separate cloud browser could not access the isolated loopback server. The browser acceptance checklist below remains the last pre-demo manual step. No external deployment was performed.
+
+## Original verification (9 October 2026)
+
 Verified on 9 October 2026 using Python 3.12.14, FastAPI 0.115.12, SQLAlchemy 2.0.41 and pytest 8.4.1.
 
 ## Automated backend checks

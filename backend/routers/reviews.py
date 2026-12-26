@@ -1,7 +1,7 @@
 from dataclasses import asdict
 
 from fastapi import APIRouter, Depends, Query, Request
-from sqlalchemy import select
+from sqlalchemy import or_, select
 from sqlalchemy.orm import Session
 
 from ..constants import Classification, IssueType, ReviewStatus
@@ -21,8 +21,12 @@ def conflicts(status: ReviewStatus | None = None, conflict_type: IssueType | Non
               offset: int = Query(0, ge=0), limit: int = Query(100, ge=1, le=500),
               db: Session = Depends(get_db)):
     query = select(Conflict).order_by(Conflict.is_current.desc(), Conflict.detected_at.desc(), Conflict.id)
-    if status:
-        query = query.where(Conflict.status == status)
+    if status == ReviewStatus.NEEDS:
+        # The prior review remains recorded, but changed evidence must re-enter
+        # the effective verification queue until a person reviews it again.
+        query = query.where(or_(Conflict.status == status, Conflict.evidence_changed.is_(True)))
+    elif status:
+        query = query.where(Conflict.status == status, Conflict.evidence_changed.is_(False))
     if conflict_type:
         query = query.where(Conflict.conflict_type == conflict_type)
     if current_only:
